@@ -7,9 +7,9 @@
  *
  * scripts/build-web.mts fills in BUILD and FILES; as written here (development) nothing is cached.
  */
-const BUILD = "9e438627bb3d";
+const BUILD = "777c2a3fadb0";
 const FILES = [
- "/app/_expo/static/js/web/entry-760179ba29ea5c4e7eb9d4d7ab24ceb0.js",
+ "/app/_expo/static/js/web/entry-d0abdd0db81c7180278129259c63c2e6.js",
  "/app/apple-touch-icon.png",
  "/app/assets/__node_modules/expo-router/assets/arrow_down.017bc6ba3fc25503e5eb5e53826d48a8.png",
  "/app/assets/__node_modules/expo-router/assets/error.d1ea1496f9057eb392d5bbf3732a61b7.png",
