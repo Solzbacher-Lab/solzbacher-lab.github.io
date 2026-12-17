@@ -7,9 +7,9 @@
  *
  * scripts/build-web.mts fills in BUILD and FILES; as written here (development) nothing is cached.
  */
-const BUILD = "38cf19b67eb0";
+const BUILD = "f1bbb8cba20b";
 const FILES = [
- "/app/_expo/static/js/web/entry-5b6b35f67fa479430a4fd958fc6671d3.js",
+ "/app/_expo/static/js/web/entry-b2a7b0f61c0753fee820ffb8e3bf23f4.js",
  "/app/apple-touch-icon.png",
  "/app/assets/__node_modules/expo-router/assets/arrow_down.017bc6ba3fc25503e5eb5e53826d48a8.png",
  "/app/assets/__node_modules/expo-router/assets/error.d1ea1496f9057eb392d5bbf3732a61b7.png",
@@ -65,4 +65,57 @@ self.addEventListener("fetch", (event) => {
     ? cache.then((c) => c.match(SHELL))
     : cache.then((c) => c.match(req, { ignoreSearch: true }));
   event.respondWith(cached.then((r) => r ?? fetch(req)));
+});
+
+self.addEventListener("push", (event) => {
+  let payload = {
+    title: "SampleLog Quick-Fix Request",
+    body: "Open SampleLog to review a quick-fix request.",
+    url: "./feedback",
+    tag: "samplelog-quickfix",
+  };
+  if (event.data) {
+    try {
+      const parsed = event.data.json();
+      if (parsed && typeof parsed === "object") {
+        payload = {
+          title: typeof parsed.title === "string" && parsed.title ? parsed.title : payload.title,
+          body: typeof parsed.body === "string" && parsed.body ? parsed.body : payload.body,
+          url: typeof parsed.url === "string" && parsed.url ? parsed.url : payload.url,
+          tag: typeof parsed.tag === "string" && parsed.tag ? parsed.tag : payload.tag,
+        };
+      }
+    } catch {
+      const text = event.data.text();
+      if (text) payload.body = text;
+    }
+  }
+  event.waitUntil(
+    self.registration.showNotification(payload.title, {
+      body: payload.body,
+      icon: new URL("icon-192.png", self.registration.scope).href,
+      badge: new URL("icon-192.png", self.registration.scope).href,
+      tag: payload.tag,
+      renotify: true,
+      data: { url: payload.url },
+    }),
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const targetUrl = new URL(
+    (event.notification.data && event.notification.data.url) || "feedback",
+    self.registration.scope,
+  ).href;
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((windowClients) => {
+      for (const client of windowClients) {
+        if (client.url.startsWith(self.registration.scope) && "focus" in client) {
+          return client.focus().then(() => ("navigate" in client ? client.navigate(targetUrl) : undefined));
+        }
+      }
+      if (self.clients.openWindow) return self.clients.openWindow(targetUrl);
+    }),
+  );
 });
